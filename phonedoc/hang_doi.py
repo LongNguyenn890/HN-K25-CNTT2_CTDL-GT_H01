@@ -55,6 +55,8 @@ class LinkedQueue:
             raise IndexError("hàng đợi rỗng")
         value = self.head.value
         self.head = self.head.next
+        if self.head is None:
+            self.tail = None
         self._size -= 1
         return value
 
@@ -67,4 +69,29 @@ class LinkedQueue:
         """PHA 2 (Mục 4.6). Máy có mã bảo hành value rời hàng: bỏ node đầu tiên có giá trị value.
         Có thì trả True, không có thì trả False và hàng giữ nguyên."""
         # PHA_2
-        pass
+        if self.is_empty():
+            return False
+
+        # Trường hợp 1: Node cần xóa nằm ngay ở đầu hàng (head)
+        if self.head.value == value:
+            self.head = self.head.next
+            self._size -= 1
+            if self.head is None:  # Hàng vừa trở thành rỗng
+                self.tail = None
+            return True
+
+        # Trường hợp 2: Duyệt tìm node đầu tiên có giá trị value từ sau head
+        prev = self.head
+        curr = self.head.next
+        while curr is not None:
+            if curr.value == value:
+                prev.next = curr.next
+                if curr is self.tail:  # Nếu xóa node cuối thì cập nhật lại tail
+                    self.tail = prev
+                self._size -= 1
+                return True
+            prev = curr
+            curr = curr.next
+
+        # Không tìm thấy
+        return False
